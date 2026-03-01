@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유치권 OX 퀴즈</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg1:#fff3e0; --bg2:#fde8c8; --bg3:#f5d9b0;
+            --card-bg:rgba(255,252,245,0.92);
+            --card-border:#e8c99a; --card-shadow:#d4a87a;
+            --drip:#8b4513;
+            --header-bg:linear-gradient(135deg,#5c2d0a,#8b4513); --header-text:#fde8c8;
+            --btn-bg:linear-gradient(135deg,#8b4513,#5c2d0a); --btn-text:#fde8c8; --btn-shadow:#3d1c02;
+            --prog-track:#f0d9b5; --prog-fill:linear-gradient(90deg,#c8860a,#8b4513);
+            --prog-border:#e8c99a; --prog-text:#b07840;
+            --c0:#3d1c02; --c1:#5c2d0a; --c2:#8b4513;
+            --c3:#fde8c8; --c4:#fdf3e0; --c5:#fffaf3;
+            --choice-border:#e8c99a; --choice-hover-border:#8b4513; --choice-hover-shadow:#e8c99a;
+            --grade-bg:linear-gradient(135deg,#c8860a,#8b4513); --grade-text:#fde8c8;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body { font-family:'Nunito',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+        /* ── Animated background ── */
+        body::before {
+            content:''; position:fixed; inset:0;
+            background:linear-gradient(160deg,var(--bg1),var(--bg2),var(--bg3),var(--bg2),var(--bg1));
+            background-size:400% 400%;
+            animation:bgShift 12s ease infinite;
+            z-index:-2;
+        }
+        @keyframes bgShift {
+            0%   { background-position:0% 50%; }
+            50%  { background-position:100% 50%; }
+            100% { background-position:0% 50%; }
+        }
+
+        /* ── Falling shapes ── */
+        .bg-shapes { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+        .shape {
+            position:absolute; top:-80px;
+            animation:fallDown linear infinite;
+            user-select:none; opacity:0;
+        }
+        @keyframes fallDown {
+            0%   { transform:translateY(0) rotate(0deg);    opacity:0; }
+            5%   { opacity:0.88; }
+            90%  { opacity:0.88; }
+            100% { transform:translateY(110vh) rotate(400deg); opacity:0; }
+        }
+
+        .container { max-width:640px; margin:0 auto; padding:20px; }
+
+        /* ── Header ── */
+        .header { text-align:center; padding:32px 0 0; }
+        .header h1 {
+            font-size:2.4rem; font-weight:900;
+            color:var(--header-text);
+            background:var(--header-bg);
+            display:inline-block;
+            padding:12px 32px 16px;
+            border-radius:20px 20px 0 0;
+            text-shadow:2px 2px 0 rgba(0,0,0,0.18);
+            animation:titleFloat 3s ease-in-out infinite;
+        }
+        @keyframes titleFloat {
+            0%,100% { transform:translateY(0); }
+            50%     { transform:translateY(-6px); }
+        }
+        .drip-row { display:flex; justify-content:center; margin-bottom:18px; }
+        .drip {
+            background:var(--drip); width:22px;
+            border-radius:0 0 50% 50%;
+            animation:dripAnim 2s ease-in-out infinite;
+        }
+        .drip:nth-child(odd)  { animation-delay:0.3s; }
+        .drip:nth-child(even) { animation-delay:0.8s; }
+        @keyframes dripAnim {
+            0%,100% { height:18px; }
+            50%     { height:28px; }
+        }
+        .header p { color:var(--c1); font-size:1rem; font-weight:700; margin-bottom:24px; }
+
+        /* ── Card ── */
+        .game-section {
+            background:var(--card-bg);
+            border-radius:24px; padding:32px;
+            border:2.5px solid var(--card-border);
+            box-shadow:0 8px 0 var(--card-shadow), 0 12px 30px rgba(0,0,0,0.08);
+            margin-bottom:24px;
+        }
+
+        /* ── Start screen ── */
+        .mascot {
+            text-align:center; font-size:5.5rem; line-height:1;
+            animation:mascotBounce 1.8s ease-in-out infinite; margin-bottom:8px;
+        }
+        @keyframes mascotBounce {
+            0%,100% { transform:translateY(0) rotate(-4deg); }
+            50%     { transform:translateY(-10px) rotate(4deg); }
+        }
+        .start-screen h2 {
+            text-align:center; font-size:1.45rem;
+            font-weight:900; color:var(--c1); margin-bottom:10px;
+        }
+        .start-screen p {
+            text-align:center; font-size:0.95rem; font-weight:700;
+            color:var(--c2); margin-bottom:24px; line-height:1.7;
+        }
+        .start-screen p strong { color:var(--c0); font-weight:900; }
+
+        /* ── Buttons ── */
+        .btn {
+            width:100%; padding:16px 30px;
+            font-size:1.15rem; font-weight:900;
+            font-family:'Nunito',sans-serif;
+            border:none; border-radius:16px; cursor:pointer;
+            transition:transform 0.15s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.15s;
+        }
+        .btn-primary {
+            background:var(--btn-bg);
+            color:var(--btn-text);
+            box-shadow:0 5px 0 var(--btn-shadow), 0 8px 20px rgba(0,0,0,0.2);
+        }
+        .btn-primary:hover {
+            transform:translateY(-3px);
+            box-shadow:0 8px 0 var(--btn-shadow), 0 14px 28px rgba(0,0,0,0.25);
+        }
+        .btn-primary:active {
+            transform:translateY(4px);
+            box-shadow:0 1px 0 var(--btn-shadow), 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        /* ── Score row ── */
+        .score-row {
+            display:flex; justify-content:space-between;
+            align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:8px;
+        }
+        .q-badge, .score-badge {
+            font-weight:700; padding:6px 14px; border-radius:20px;
+            background:var(--c3); border:2px solid var(--card-border);
+            color:var(--c1);
+        }
+        .score-badge { font-weight:900; color:var(--c2); background:var(--c4); }
+
+        /* ── Progress ── */
+        .progress-container { margin-bottom:22px; }
+        .progress-text {
+            display:flex; justify-content:space-between;
+            margin-bottom:6px; font-size:0.88rem;
+            font-weight:700; color:var(--prog-text);
+        }
+        .progress-bar {
+            height:14px; background:var(--prog-track);
+            border-radius:7px; overflow:hidden; border:2px solid var(--prog-border);
+        }
+        .progress-fill {
+            height:100%; background:var(--prog-fill); border-radius:5px;
+            transition:width 0.55s cubic-bezier(0.34,1.56,0.64,1);
+            position:relative; overflow:hidden;
+        }
+        .progress-fill::after {
+            content:''; position:absolute; top:0; left:-100%;
+            width:60%; height:100%;
+            background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent);
+            animation:shimmer 2s ease-in-out infinite;
+        }
+        @keyframes shimmer { to { left:200%; } }
+
+        /* ── Question ── */
+        .question-text {
+            font-size:1.18rem; font-weight:600;
+            color:var(--c1);
+            margin-bottom:22px; line-height:1.85;
+            animation:questionIn 0.3s ease;
+            word-break:keep-all;
+        }
+        @keyframes questionIn {
+            from { opacity:0; transform:translateX(12px); }
+            to   { opacity:1; transform:translateX(0); }
+        }
+        /* 深色粗体字 */
+        .question-text strong { font-weight:900; color:var(--c0); }
+
+        /* ── OX Buttons ── */
+        .ox-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+        .ox-choice {
+            padding:32px 12px;
+            font-size:3rem; font-weight:900;
+            font-family:'Nunito',sans-serif;
+            text-align:center;
+            border:2.5px solid var(--choice-border);
+            border-radius:18px;
+            background:var(--c5);
+            color:var(--c0);
+            cursor:pointer;
+            transition:transform 0.18s cubic-bezier(0.34,1.56,0.64,1),
+                        border-color 0.18s, background 0.18s, box-shadow 0.18s;
+        }
+        .ox-choice:hover:not(:disabled) {
+            border-color:var(--choice-hover-border);
+            background:var(--c4);
+            transform:translateY(-6px);
+            box-shadow:0 8px 0 var(--choice-hover-shadow);
+        }
+        .ox-choice:disabled { cursor:not-allowed; }
+        .ox-choice.correct {
+            border-color:#5a9e6a; background:#f0fff4; color:#1a6a2e;
+            animation:correctPop 0.45s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .ox-choice.wrong {
+            border-color:#e05a5a; background:#fff0f0; color:#b02020;
+            animation:wrongShake 0.4s ease;
+        }
+        @keyframes correctPop {
+            0%   { transform:scale(1); }
+            40%  { transform:scale(1.08); }
+            100% { transform:scale(1); }
+        }
+        @keyframes wrongShake {
+            0%,100% { transform:translateX(0); }
+            20% { transform:translateX(-7px); }
+            40% { transform:translateX(7px); }
+            60% { transform:translateX(-4px); }
+            80% { transform:translateX(4px); }
+        }
+
+        /* ── Result box ── */
+        .result-box {
+            margin-top:16px; padding:18px 20px; border-radius:16px;
+            display:none;
+            animation:resultPop 0.35s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes resultPop {
+            from { opacity:0; transform:scale(0.93) translateY(8px); }
+            to   { opacity:1; transform:scale(1) translateY(0); }
+        }
+        .result-box.correct { background:#f0fff4; border:2px solid #5a9e6a; }
+        .result-box.wrong   { background:#fff0f0; border:2px solid #e05a5a; }
+        .result-box h3 { font-size:1.1rem; font-weight:900; margin-bottom:8px; }
+        .result-box.correct h3 { color:#1a6a2e; }
+        .result-box.wrong   h3 { color:#b02020; }
+        .result-box .explanation    { color:var(--c0); line-height:1.7; font-weight:600; }
+        .next-btn { margin-top:14px; display:none; }
+
+        /* ── Final results ── */
+        .final-results { text-align:center; }
+        .final-results h2 { font-size:2rem; font-weight:900; color:var(--c1); margin-bottom:12px; }
+        .final-score { font-size:2.8rem; font-weight:900; color:var(--c0); margin:8px 0; }
+        .final-grade {
+            font-size:5.5rem; margin:10px 0 20px;
+            animation:gradeReveal 0.6s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes gradeReveal {
+            from { transform:scale(0) rotate(-20deg); opacity:0; }
+            to   { transform:scale(1) rotate(0deg);   opacity:1; }
+        }
+        .grade-S { color:#d4a017; text-shadow:0 0 24px rgba(212,160,23,0.5); }
+        .grade-A { color:var(--c2); }
+        .grade-B { color:#5c7fa8; }
+        .grade-C { color:#5a9e6a; }
+        .grade-D { color:#c07030; }
+        .grade-F { color:#e05a5a; }
+        .stats-grid {
+            display:grid; grid-template-columns:repeat(2,1fr);
+            gap:12px; margin:22px 0;
+        }
+        .stat-box {
+            background:var(--c4); padding:16px; border-radius:16px;
+            border:2px solid var(--card-border);
+        }
+        .stat-box .label { font-size:0.85rem; color:var(--prog-text); font-weight:700; }
+        .stat-box .value { font-size:1.6rem; font-weight:900; color:var(--c1); }
+
+        /* ── Confetti ── */
+        #sparkleCanvas { position:fixed; inset:0; pointer-events:none; z-index:999; }
+
+        /* ── Music toggle ── */
+        .music-btn {
+            position:fixed; bottom:20px; right:20px; z-index:100;
+            width:46px; height:46px; border-radius:50%;
+            border:none; cursor:pointer; font-size:1.3rem;
+            background:var(--card-bg); border:2px solid var(--card-border);
+            box-shadow:0 4px 12px rgba(0,0,0,0.15);
+            transition:transform 0.2s, box-shadow 0.2s;
+            display:flex; align-items:center; justify-content:center;
+        }
+        .music-btn:hover { transform:scale(1.12); box-shadow:0 6px 18px rgba(0,0,0,0.2); }
+
+        .hidden { display:none !important; }
+    </style>
+</head>
+<body>
+
+<canvas id="sparkleCanvas"></canvas>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="音乐开关">🎵</button>
+<div class="bg-shapes" id="bgShapes"></div>
+
+<div class="container">
+    <header class="header">
+        <h1 id="headerTitle">⚖️ 유치권 OX 퀴즈</h1>
+        <div class="drip-row">
+            <div class="drip" style="height:20px"></div>
+            <div class="drip" style="height:14px"></div>
+            <div class="drip" style="height:24px"></div>
+            <div class="drip" style="height:16px"></div>
+            <div class="drip" style="height:22px"></div>
+            <div class="drip" style="height:12px"></div>
+            <div class="drip" style="height:26px"></div>
+            <div class="drip" style="height:18px"></div>
+            <div class="drip" style="height:20px"></div>
+        </div>
+        <p>민법 · 물권법 핵심정리</p>
+    </header>
+
+    <!-- Start -->
+    <section id="startScreen" class="game-section start-screen">
+        <div class="mascot" id="mascotEl">🧁</div>
+        <h2>시작할 준비가 됐나요?</h2>
+        <p>유치권에 관한 10문제입니다.<br>
+           각 문장이 맞으면 <strong>O</strong>, 틀리면 <strong>X</strong>를 선택하세요.<br>
+           매회 문제와 테마가 달라집니다.</p>
+        <button class="btn btn-primary" id="startBtn" onclick="startGame()">시작하기 🍩</button>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quizScreen" class="game-section hidden">
+        <div class="score-row">
+            <span class="q-badge"><span id="qNum">1</span> / <span id="qTotal">10</span></span>
+            <span class="score-badge" id="scoreDisplay">0점</span>
+        </div>
+        <div class="progress-container">
+            <div class="progress-text">
+                <span id="progressLabel">진행도</span>
+                <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+            </div>
+        </div>
+        <p class="question-text" id="questionText"></p>
+        <div class="ox-row">
+            <button class="ox-choice" id="oBtn" onclick="answer('O')">○</button>
+            <button class="ox-choice" id="xBtn" onclick="answer('X')">✕</button>
+        </div>
+        <div class="result-box" id="resultBox">
+            <h3 id="resultTitle"></h3>
+            <p class="explanation" id="resultExp"></p>
+        </div>
+        <button class="btn btn-primary next-btn" id="nextBtn" onclick="next()">다음 문제 🍬</button>
+    </section>
+
+    <!-- Results -->
+    <section id="resultScreen" class="game-section hidden">
+        <div class="final-results">
+            <h2 id="doneText">완료!</h2>
+            <p class="final-score"><span id="finalScore">0</span> / 10점</p>
+            <div class="final-grade" id="finalGrade"></div>
+            <div class="stats-grid">
+                <div class="stat-box"><div class="label">✅ 맞힌 수</div><div class="value" id="sCorrect">0</div></div>
+                <div class="stat-box"><div class="label">❌ 틀린 수</div><div class="value" id="sWrong">0</div></div>
+                <div class="stat-box"><div class="label">🎯 정답률</div><div class="value" id="sAcc">0%</div></div>
+                <div class="stat-box"><div class="label">🔥 최대 연속</div><div class="value" id="sStreak">0</div></div>
+            </div>
+            <button class="btn btn-primary" id="restartBtn" onclick="restartGame()" style="margin-top:8px">다시 풀기 🍰</button>
+        </div>
+    </section>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  THEMES  (identical palette to quiz.html)
+// ══════════════════════════════════════════════════════
+const THEMES = [
+    {
+        name:'chocolate', mascot:'🧁',
+        startBtn:'시작하기 🍩', nextBtn:'다음 문제 🍬',
+        restartBtn:'다시 풀기 🍰', doneText:'🎂 완료!',
+        shapes:['🍫','🍬','🍭','🍩','🍪','🧁','🍰','🎂','🍮','🍦','☕','🥐'],
+        confetti:['#8b4513','#c8860a','#d4a017','#f5deb3','#e8c99a','#fde8c8','#a0522d'],
+        vars:{
+            '--bg1':'#fff3e0','--bg2':'#fde8c8','--bg3':'#f5d9b0',
+            '--card-bg':'rgba(255,252,245,0.92)','--card-border':'#e8c99a','--card-shadow':'#d4a87a',
+            '--drip':'#8b4513',
+            '--header-bg':'linear-gradient(135deg,#5c2d0a,#8b4513)','--header-text':'#fde8c8',
+            '--btn-bg':'linear-gradient(135deg,#8b4513,#5c2d0a)','--btn-text':'#fde8c8','--btn-shadow':'#3d1c02',
+            '--prog-track':'#f0d9b5','--prog-fill':'linear-gradient(90deg,#c8860a,#8b4513)',
+            '--prog-border':'#e8c99a','--prog-text':'#b07840',
+            '--c0':'#3d1c02','--c1':'#5c2d0a','--c2':'#8b4513',
+            '--c3':'#fde8c8','--c4':'#fdf3e0','--c5':'#fffaf3',
+            '--choice-border':'#e8c99a','--choice-hover-border':'#8b4513','--choice-hover-shadow':'#e8c99a',
+            '--grade-bg':'linear-gradient(135deg,#c8860a,#8b4513)','--grade-text':'#fde8c8',
+        }
+    },
+    {
+        name:'matcha', mascot:'🍵',
+        startBtn:'시작하기 🍡', nextBtn:'다음 문제 🎋',
+        restartBtn:'다시 풀기 🍵', doneText:'🌱 완료!',
+        shapes:['🍵','🌿','🍃','🎋','🌱','🍡','🧋','🫖','🌾','🎍','🍀','🌸'],
+        confetti:['#2d5a1a','#5a9e3a','#8bc34a','#c5e8a0','#dff0d8','#fefefe','#4a7c35'],
+        vars:{
+            '--bg1':'#f0faf0','--bg2':'#e0f0d8','--bg3':'#d0e8c0',
+            '--card-bg':'rgba(245,252,245,0.92)','--card-border':'#b8dcaa','--card-shadow':'#8ab87a',
+            '--drip':'#3a6e28',
+            '--header-bg':'linear-gradient(135deg,#2d5a1a,#4a7c35)','--header-text':'#e8f5e0',
+            '--btn-bg':'linear-gradient(135deg,#4a7c35,#2d5a1a)','--btn-text':'#e8f5e0','--btn-shadow':'#1a3a0a',
+            '--prog-track':'#d0e8c0','--prog-fill':'linear-gradient(90deg,#8bc34a,#4a7c35)',
+            '--prog-border':'#b8dcaa','--prog-text':'#5a8a45',
+            '--c0':'#1a3a0a','--c1':'#2d5a1a','--c2':'#4a7c35',
+            '--c3':'#c8e8b0','--c4':'#e0f0d8','--c5':'#f0faf0',
+            '--choice-border':'#b8dcaa','--choice-hover-border':'#4a7c35','--choice-hover-shadow':'#b8dcaa',
+            '--grade-bg':'linear-gradient(135deg,#8bc34a,#4a7c35)','--grade-text':'#e8f5e0',
+        }
+    },
+    {
+        name:'strawberry', mascot:'🍓',
+        startBtn:'시작하기 💗', nextBtn:'다음 문제 🍬',
+        restartBtn:'다시 풀기 🎀', doneText:'🌷 완료!',
+        shapes:['🍓','🌸','💗','🍰','🫐','🍒','🎀','🌷','🍭','🍬','💝','🌺'],
+        confetti:['#c2185b','#f06292','#f48fb1','#fce4ec','#ff80ab','#e91e8c','#ffffff'],
+        vars:{
+            '--bg1':'#fff0f5','--bg2':'#fde0ec','--bg3':'#fbc8d8',
+            '--card-bg':'rgba(255,248,252,0.92)','--card-border':'#f0b8d0','--card-shadow':'#e08aaa',
+            '--drip':'#c2185b',
+            '--header-bg':'linear-gradient(135deg,#880e4f,#c2185b)','--header-text':'#fce4ec',
+            '--btn-bg':'linear-gradient(135deg,#c2185b,#880e4f)','--btn-text':'#fce4ec','--btn-shadow':'#560027',
+            '--prog-track':'#fbc8d8','--prog-fill':'linear-gradient(90deg,#f06292,#c2185b)',
+            '--prog-border':'#f0b8d0','--prog-text':'#c06080',
+            '--c0':'#560027','--c1':'#880e4f','--c2':'#c2185b',
+            '--c3':'#fce4ec','--c4':'#fde0ec','--c5':'#fff0f5',
+            '--choice-border':'#f0b8d0','--choice-hover-border':'#c2185b','--choice-hover-shadow':'#f0b8d0',
+            '--grade-bg':'linear-gradient(135deg,#f06292,#c2185b)','--grade-text':'#fce4ec',
+        }
+    },
+    {
+        name:'lemon', mascot:'🍋',
+        startBtn:'시작하기 🌻', nextBtn:'다음 문제 🍊',
+        restartBtn:'다시 풀기 🌟', doneText:'🌻 완료!',
+        shapes:['🍋','🌼','🍊','🌻','🧃','🍦','🍯','🌟','✨','🫙','🥤','🍹'],
+        confetti:['#f9a825','#fdd835','#fff176','#f57f17','#ffcc02','#ff8f00','#fffde7'],
+        vars:{
+            '--bg1':'#fffde7','--bg2':'#fff9c4','--bg3':'#fff59d',
+            '--card-bg':'rgba(255,253,240,0.92)','--card-border':'#f9d84a','--card-shadow':'#e6b800',
+            '--drip':'#f57f17',
+            '--header-bg':'linear-gradient(135deg,#e65100,#f57f17)','--header-text':'#fff9c4',
+            '--btn-bg':'linear-gradient(135deg,#f57f17,#e65100)','--btn-text':'#fff9c4','--btn-shadow':'#bf360c',
+            '--prog-track':'#fff59d','--prog-fill':'linear-gradient(90deg,#fdd835,#f9a825)',
+            '--prog-border':'#f9d84a','--prog-text':'#c07000',
+            '--c0':'#bf360c','--c1':'#e65100','--c2':'#f57f17',
+            '--c3':'#fff9c4','--c4':'#fffde7','--c5':'#fffff0',
+            '--choice-border':'#f9d84a','--choice-hover-border':'#f57f17','--choice-hover-shadow':'#f9d84a',
+            '--grade-bg':'linear-gradient(135deg,#fdd835,#f9a825)','--grade-text':'#bf360c',
+        }
+    },
+    {
+        name:'blueberry', mascot:'🫐',
+        startBtn:'시작하기 🔮', nextBtn:'다음 문제 💫',
+        restartBtn:'다시 풀기 🌙', doneText:'🌌 완료!',
+        shapes:['🫐','💜','🍇','🌌','🫧','🌙','⭐','💫','🔮','🍬','✦','🌸'],
+        confetti:['#4a148c','#7b1fa2','#ab47bc','#ce93d8','#f3e5f5','#e040fb','#ffffff'],
+        vars:{
+            '--bg1':'#f5f0ff','--bg2':'#ede0ff','--bg3':'#e0d0f8',
+            '--card-bg':'rgba(250,245,255,0.92)','--card-border':'#d0b8f0','--card-shadow':'#b090d8',
+            '--drip':'#6a1b9a',
+            '--header-bg':'linear-gradient(135deg,#4a148c,#6a1b9a)','--header-text':'#f3e5f5',
+            '--btn-bg':'linear-gradient(135deg,#6a1b9a,#4a148c)','--btn-text':'#f3e5f5','--btn-shadow':'#2d0060',
+            '--prog-track':'#e0d0f8','--prog-fill':'linear-gradient(90deg,#ab47bc,#7b1fa2)',
+            '--prog-border':'#d0b8f0','--prog-text':'#8060b0',
+            '--c0':'#2d0060','--c1':'#4a148c','--c2':'#7b1fa2',
+            '--c3':'#f3e5f5','--c4':'#ede0ff','--c5':'#f5f0ff',
+            '--choice-border':'#d0b8f0','--choice-hover-border':'#7b1fa2','--choice-hover-shadow':'#d0b8f0',
+            '--grade-bg':'linear-gradient(135deg,#ab47bc,#7b1fa2)','--grade-text':'#f3e5f5',
+        }
+    }
+];
+
+// ══════════════════════════════════════════════════════
+//  QUIZ DATA
+// ══════════════════════════════════════════════════════
+const questions = [
+    {
+        O:{ question:'유치권은 <strong>법정담보물권</strong>이므로, 당사자 간의 <strong>약정으로 발생할 수는 없다</strong>.', explanation:'유치권은 법정담보물권으로 법률의 규정에 의해서만 성립한다. 당사자 간의 약정으로는 발생하지 않는다.' },
+        X:{ question:'유치권은 <strong>법정담보물권</strong>이므로, 당사자 간의 <strong>약정으로 발생할 수 있다</strong>.', explanation:'유치권은 법정담보물권으로 약정으로 발생할 수 없다. "발생할 수 있다"는 틀린 설명이다.' }
+    },
+    {
+        O:{ question:'유치권은 <strong>법정담보물권이므로 등기를</strong> 하지 않는다.', explanation:'유치권은 법정물권으로 점유가 공시방법이다. 등기 없이 성립·존속한다.' },
+        X:{ question:'유치권은 <strong>약정담보물권이므로 등기를</strong> 하지 않는다.', explanation:'유치권은 법정담보물권이다. 약정담보물권(질권·저당권 등)이 아니다.' }
+    },
+    {
+        O:{ question:'점유가 유치권의 <strong>성립요건이자 존속요건</strong>이다. 따라서 점유상실로 인하여 유치권은 소멸한다.', explanation:'점유는 유치권의 성립요건인 동시에 존속요건이다. 유치권자가 점유를 잃으면 유치권도 소멸한다(민법 제328조).' },
+        X:{ question:'점유가 유치권의 <strong>성립요건이지만 존속요건은 아니</strong>다. 따라서 점유상실로 인하여 유치권은 소멸한다.', explanation:'점유는 성립요건일 뿐만 아니라 존속요건이기도 하다. "존속요건은 아니다"는 틀린 설명이다(민법 제328조).' }
+    },
+    {
+        O:{ question:'유치권은 <strong>법정담보물권</strong>이지만 <strong>임의규정</strong>이므로 당사자 간의 <strong>약정으로 배제할 수 있다</strong>. 따라서 <strong>유치권포기특약은 유효</strong>이다.', explanation:'유치권 규정은 임의규정이므로, 사전 특약으로 유치권을 배제할 수 있다. 유치권포기특약은 유효하다.' },
+        X:{ question:'유치권은 <strong>법정담보물권</strong>이지만 <strong>강행규정</strong>이므로 당사자 간의 <strong>약정으로 배제할 수 없다</strong>. 따라서 <strong>유치권포기특약은 무효</strong>이다.', explanation:'유치권은 강행규정이 아니라 임의규정이다. 따라서 약정으로 배제할 수 있고, 유치권포기특약은 유효하다.' }
+    },
+    {
+        O:{ question:'유치권에는 <strong>우선변제권, 물상대위성, 물권적청구권은 없다</strong>.', explanation:'유치권에는 우선변제권이 없고, 물상대위성도 없으며, 물권적 청구권도 인정되지 않는다(점유보호청구권만 인정).' },
+        X:{ question:'유치권에는 <strong>우선변제권, 물상대위성, 물권적청구권이 있다</strong>.', explanation:'유치권에는 이 세 가지가 모두 없다. 특히 우선변제권이 없다는 점이 핵심이다(경매청구권과는 다름).' }
+    },
+    {
+        O:{ question:'유치권에는 부종성, 수반성, 불가분성, <strong>경매청구권</strong>, 별제권은 있다.', explanation:'유치권에는 부종성·수반성·불가분성이 있으며, 경매청구권(민법 제322조)과 파산절차에서의 별제권도 인정된다.' },
+        X:{ question:'유치권에는 부종성, 수반성, 불가분성, <strong>우선변제권</strong>, 별제권은 있다.', explanation:'유치권에는 우선변제권이 없다. 경매청구권은 있으나, 우선변제권과는 전혀 다른 권리다.' }
+    },
+    {
+        O:{ question:'유치권의 목적물은 물건과 유가증권인바, <strong>물건은 동산과 부동산 모두 가능</strong>하다.', explanation:'유치권의 목적물은 타인의 물건 또는 유가증권이다(민법 제320조). 물건에는 동산과 부동산이 모두 포함된다.' },
+        X:{ question:'유치권의 목적물은 물건과 유가증권인바, <strong>물건은 동산만 가능</strong>하다.', explanation:'유치권의 목적물인 물건에는 동산뿐만 아니라 부동산도 포함된다. "동산만"이라는 설명은 틀렸다.' }
+    },
+    {
+        O:{ question:'유치물은 채무자의 물건인 것이 보통이나, <strong>채무자 이외의 제3자 소유의 물건</strong>이어도 무방하다.', explanation:'유치권은 채무자 소유물뿐만 아니라 제3자 소유의 물건에 대해서도 성립할 수 있다.' },
+        X:{ question:'유치물은 채무자의 물건인 것이 보통이나, <strong>채권자 소유의 물건</strong>이어도 무방하다.', explanation:'유치권의 목적물은 채권자 소유물이 아니어야 한다. 채권자 자신의 소유물에는 유치권이 성립하지 않는다.' }
+    },
+    {
+        O:{ question:'유치권의 목적물은 <strong>채권자의 소유물이 아니어야 한다</strong>.', explanation:'유치권은 타인의 물건을 점유하는 것을 전제로 한다. 채권자 자신의 소유물에는 유치권이 성립하지 않는다.' },
+        X:{ question:'유치권의 목적물은 <strong>채권자의 소유물이어야 한다</strong>.', explanation:'유치권의 목적물은 채권자의 소유물이어서는 안 된다. 타인(채무자 또는 제3자)의 물건이어야 한다.' }
+    },
+    {
+        O:{ question:'유치권의 피담보채권이 \'<strong>그 물건이나 유가증권에 관하여 생긴 것</strong>\'이어야 한다.', explanation:'견련관계(牽連關係)가 필요하다. 피담보채권이 목적물에 관하여 생긴 것이어야 한다(민법 제320조 제1항).' },
+        X:{ question:'유치권의 피담보채권이 \'<strong>채무자와의 거래로 생긴 것</strong>\'이어야 한다.', explanation:'피담보채권은 "그 물건이나 유가증권에 관하여 생긴 것"이어야 한다(견련관계). 단순히 채무자와의 거래로 생긴 것이라는 설명은 틀렸다.' }
+    }
+];
+
+// ══════════════════════════════════════════════════════
+//  THEME APPLY
+// ══════════════════════════════════════════════════════
+function applyTheme(t) {
+    const root = document.documentElement;
+    for (const [k, v] of Object.entries(t.vars)) root.style.setProperty(k, v);
+
+    document.getElementById('mascotEl').textContent    = t.mascot;
+    document.getElementById('startBtn').textContent    = t.startBtn;
+    document.getElementById('nextBtn').textContent     = t.nextBtn;
+    document.getElementById('restartBtn').textContent  = t.restartBtn;
+    document.getElementById('doneText').textContent    = t.doneText;
+
+    // Rebuild falling shapes with new theme emojis
+    const bgEl = document.getElementById('bgShapes');
+    bgEl.innerHTML = '';
+    for (let i = 0; i < 22; i++) {
+        const d = document.createElement('div');
+        d.className = 'shape';
+        d.textContent = t.shapes[Math.floor(Math.random() * t.shapes.length)];
+        d.style.left          = Math.random() * 100 + 'vw';
+        d.style.fontSize      = (1.2 + Math.random() * 1.8) + 'rem';
+        const dur             = 8 + Math.random() * 12;
+        d.style.animationDuration = dur + 's';
+        d.style.animationDelay    = (Math.random() * -20) + 's';
+        bgEl.appendChild(d);
+    }
+
+    currentConfetti = t.confetti;
+}
+
+// ══════════════════════════════════════════════════════
+//  GAME STATE
+// ══════════════════════════════════════════════════════
+let st = {};
+let currentConfetti = THEMES[0].confetti;
+
+// Apply random theme on load
+applyTheme(THEMES[Math.floor(Math.random() * THEMES.length)]);
+
+function startGame() {
+    // Randomise O/X version for each question
+    const active = questions.map(q => {
+        const ans = Math.random() < 0.5 ? 'O' : 'X';
+        return { question: q[ans].question, answer: ans, explanation: q[ans].explanation };
+    });
+
+    st = { questions: active, index: 0, score: 0, correct: 0, wrong: 0, streak: 0, maxStreak: 0 };
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('quizScreen').classList.remove('hidden');
+    render();
+}
+
+function render() {
+    const q     = st.questions[st.index];
+    const total = st.questions.length;
+    const pct   = Math.round((st.index / total) * 100);
+
+    document.getElementById('qNum').textContent          = st.index + 1;
+    document.getElementById('qTotal').textContent        = total;
+    document.getElementById('scoreDisplay').textContent  = st.score + '점';
+    document.getElementById('progressPct').textContent   = pct + '%';
+    document.getElementById('progressFill').style.width  = pct + '%';
+    document.getElementById('questionText').innerHTML    = q.question;
+
+    document.getElementById('oBtn').className = 'ox-choice';
+    document.getElementById('xBtn').className = 'ox-choice';
+    document.getElementById('oBtn').disabled  = false;
+    document.getElementById('xBtn').disabled  = false;
+
+    const rb = document.getElementById('resultBox');
+    rb.style.display = 'none'; rb.className = 'result-box';
+    document.getElementById('nextBtn').style.display = 'none';
+}
+
+function answer(sel) {
+    const q  = st.questions[st.index];
+    const ok = sel === q.answer;
+
+    document.getElementById('oBtn').disabled = true;
+    document.getElementById('xBtn').disabled = true;
+
+    const selBtn = document.getElementById(sel === 'O' ? 'oBtn' : 'xBtn');
+    const corBtn = document.getElementById(q.answer === 'O' ? 'oBtn' : 'xBtn');
+
+    if (ok) {
+        selBtn.classList.add('correct');
+        st.correct++; st.score += 10; st.streak++;
+        if (st.streak > st.maxStreak) st.maxStreak = st.streak;
+        // Confetti!
+        const r = selBtn.getBoundingClientRect();
+        spawnConfetti(r.left + r.width / 2, r.top + r.height / 2);
+    } else {
+        selBtn.classList.add('wrong');
+        corBtn.classList.add('correct');
+        st.wrong++; st.streak = 0;
+    }
+
+    document.getElementById('scoreDisplay').textContent = st.score + '점';
+
+    const rb = document.getElementById('resultBox');
+    rb.style.display = 'block';
+    rb.className = 'result-box ' + (ok ? 'correct' : 'wrong');
+    document.getElementById('resultTitle').textContent = ok ? '✓ 정답입니다!' : '✗ 오답입니다';
+    document.getElementById('resultExp').textContent   = q.explanation;
+
+    const nb = document.getElementById('nextBtn');
+    nb.style.display = 'block';
+}
+
+function next() {
+    st.index++;
+    st.index >= st.questions.length ? showResult() : render();
+}
+
+function showResult() {
+    document.getElementById('quizScreen').classList.add('hidden');
+    document.getElementById('resultScreen').classList.remove('hidden');
+
+    const total = st.questions.length;
+    const pct   = (st.correct / total) * 100;
+    const grade = pct >= 90 ? 'S' : pct >= 80 ? 'A' : pct >= 70 ? 'B' : pct >= 60 ? 'C' : pct >= 50 ? 'D' : 'F';
+
+    document.getElementById('finalScore').textContent = st.score;
+    const gEl = document.getElementById('finalGrade');
+    gEl.textContent = grade;
+    gEl.className   = 'final-grade grade-' + grade;
+
+    // Fireworks
+    setTimeout(() => {
+        for (let i = 0; i < 6; i++) {
+            setTimeout(() => spawnConfetti(
+                Math.random() * window.innerWidth,
+                Math.random() * window.innerHeight * 0.4
+            ), i * 180);
+        }
+    }, 300);
+
+    document.getElementById('sCorrect').textContent = st.correct + ' / ' + total;
+    document.getElementById('sWrong').textContent   = st.wrong   + ' / ' + total;
+    document.getElementById('sAcc').textContent     = pct.toFixed(1) + '%';
+    document.getElementById('sStreak').textContent  = st.maxStreak;
+}
+
+function restartGame() {
+    // New random theme for the next round
+    applyTheme(THEMES[Math.floor(Math.random() * THEMES.length)]);
+    document.getElementById('resultScreen').classList.add('hidden');
+    document.getElementById('startScreen').classList.remove('hidden');
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+    if (document.getElementById('quizScreen').classList.contains('hidden')) return;
+    const oBtn = document.getElementById('oBtn');
+    const nb   = document.getElementById('nextBtn');
+    if ((e.key === 'o' || e.key === 'O') && !oBtn.disabled) answer('O');
+    if ((e.key === 'x' || e.key === 'X') && !oBtn.disabled) answer('X');
+    if (e.key === 'Enter' && nb.style.display === 'block') next();
+});
+
+// ══════════════════════════════════════════════════════
+//  CONFETTI  (identical to quiz.html)
+// ══════════════════════════════════════════════════════
+const canvas = document.getElementById('sparkleCanvas');
+const ctx    = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function spawnConfetti(x, y) {
+    for (let i = 0; i < 52; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 6;
+        particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 5,
+            w: 5 + Math.random() * 7, h: 4 + Math.random() * 5,
+            color: currentConfetti[Math.floor(Math.random() * currentConfetti.length)],
+            alpha: 1,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.25
+        });
+    }
+}
+
+function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.alpha > 0.05);
+    for (const p of particles) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.25;
+        p.alpha -= 0.016; p.rot += p.rotSpeed;
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+    }
+    requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ══════════════════════════════════════════════════════
+//  BACKGROUND MUSIC  (Web Audio API — pentatonic melody)
+// ══════════════════════════════════════════════════════
+let audioCtx   = null;
+let musicOn    = false;
+let musicTimer = null;
+let noteIndex  = 0;
+let autoStarted = false;
+
+const NOTE_FREQ = [
+    261.63, 293.66, 329.63, 392.00, 440.00,
+    523.25, 587.33, 659.25, 783.99, 880.00
+];
+const MELODY = [
+    0,2,4,5,4,2,0,2,
+    3,5,7,8,7,5,3,5,
+    4,5,7,5,4,2,0,1,
+    2,4,5,4,2,0,1,0
+];
+const BASS = [
+    0,0,3,3,0,0,3,3,
+    0,0,3,3,4,4,0,0,
+    0,0,3,3,0,0,1,1,
+    2,2,0,0,1,1,0,0
+];
+
+function playNote(freq, startTime, duration, vol, type) {
+    if (!audioCtx) return;
+    const osc  = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, startTime);
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(vol, startTime + 0.04);
+    gain.gain.setValueAtTime(vol, startTime + duration * 0.7);
+    gain.gain.linearRampToValueAtTime(0, startTime + duration);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.01);
+}
+
+function scheduleMusicLoop() {
+    if (!musicOn || !audioCtx) return;
+    const BPM  = 116;
+    const beat = 60 / BPM;
+    const now  = audioCtx.currentTime;
+    const AHEAD = 8;
+    for (let i = 0; i < AHEAD; i++) {
+        const t     = now + i * beat;
+        const mi    = (noteIndex + i) % MELODY.length;
+        const mFreq = NOTE_FREQ[MELODY[mi]];
+        const bFreq = NOTE_FREQ[BASS[mi]] / 2;
+        playNote(mFreq,      t, beat * 0.55, 0.10, 'sine');
+        playNote(mFreq * 2,  t, beat * 0.30, 0.04, 'triangle');
+        playNote(bFreq,      t, beat * 0.80, 0.06, 'triangle');
+    }
+    noteIndex  = (noteIndex + AHEAD) % MELODY.length;
+    musicTimer = setTimeout(scheduleMusicLoop, (AHEAD - 1) * beat * 1000);
+}
+
+function startMusic() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume().then(() => {
+        if (!musicOn) {
+            musicOn    = true;
+            noteIndex  = 0;
+            scheduleMusicLoop();
+            document.getElementById('musicBtn').textContent = '🔊';
+        }
+    });
+}
+
+function toggleMusic() {
+    if (!musicOn) {
+        startMusic();
+    } else {
+        musicOn = false;
+        clearTimeout(musicTimer);
+        document.getElementById('musicBtn').textContent = '🔇';
+    }
+}
+
+// Auto-start on first user interaction (browser autoplay policy)
+function onFirstInteraction() {
+    if (autoStarted) return;
+    autoStarted = true;
+    startMusic();
+}
+['click','keydown','touchstart'].forEach(ev =>
+    document.addEventListener(ev, onFirstInteraction, { once: false, passive: true })
+);
+</script>
+</body>
+</html>
